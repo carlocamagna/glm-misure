@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b3d6b">
+<link rel="manifest" href="manifest.json">
+<title>GLM Misure</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#14202e;--mut:#66758a;--acc:#0b6bcb;--ok:#13804a;--bad:#c0392b;--line:#dfe5ec}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#1a222d;--ink:#e8eef6;--mut:#8b9bb0;--acc:#4da3ff;--ok:#43c383;--bad:#ff7a6b;--line:#2b3644}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(8px);padding-top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center}
+header h1{font-size:17px;margin:0;flex:1}
+.pill{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--mut)}
+.pill.on{background:var(--ok);color:#fff}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600}
+button.sec{background:var(--line);color:var(--ink)}
+button.bad{background:var(--bad)}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:0 0 auto}.grow{flex:1 1 auto!important}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.big{font-size:44px;font-weight:700;letter-spacing:-1px;text-align:center;margin:4px 0}
+.sub{color:var(--mut);font-size:13px;text-align:center}
+.m{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.m:first-child{border-top:0}
+.m .v{font-weight:700;font-size:20px;min-width:96px}
+.m .d{font-size:12px;color:var(--mut)}
+.m input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
+.m .lab{flex:1;min-width:0}
+.m .lab input{padding:6px 8px;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 4px}
+nav button.act{color:var(--acc)}
+.tab{display:none}.tab.act{display:block}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.res b{text-align:right}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:50vh;overflow:auto;margin:0}
+.warn{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>GLM Misure</h1>
+  <span class="pill" id="st">Scollegato</span>
+  <span class="pill" id="bat" hidden></span>
+</header>
+<main>
+
+<section class="tab act" id="t-mis">
+  <div class="card">
+    <div class="big" id="live">—</div>
+    <div class="sub" id="liveSub">Nessuna misura</div>
+    <div class="row" style="margin-top:12px">
+      <button id="bConn" class="grow">Collega misuratore</button>
+      <button id="bMeas" class="sec" disabled>Misura dal telefono</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="grow"><label>Riferimento</label>
+        <select id="ref"><option value="0">Fronte</option><option value="1">Centro</option><option value="2">Retro</option><option value="3" selected>Treppiede</option></select></div>
+      <div class="grow"><label>Unità</label>
+        <select id="unit"><option value="m">metri</option><option value="cm">centimetri</option><option value="mm">millimetri</option><option value="ft">piedi e pollici</option></select></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="grow"><label>Unità angolo ricevuto</label>
+        <select id="angU"><option value="deg">gradi</option><option value="rad">radianti</option></select></div>
+      <button id="bDemo" class="sec" style="align-self:end">Simula</button>
+    </div>
+    <div class="warn" style="margin-top:6px">L'unità dell'angolo non è documentata con certezza: controlla con un'inclinazione nota (es. 90° verticale) e scegli quella giusta.</div>
+  </div>
+
+  <div class="card" id="sel" hidden>
+    <b>Selezione (<span id="selN">0</span>)</b>
+    <div class="res" id="selRes" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><b class="grow">Misure</b>
+      <button class="sec" id="bCsv">CSV</button>
+      <button class="sec" id="bCopy">Copia</button>
+      <button class="sec bad" id="bClr" style="background:var(--bad);color:#fff">Svuota</button>
+    </div>
+    <div id="list"></div>
+    <div class="warn" id="empty">Premi il tasto del misuratore (o «Misura dal telefono»): le misure compaiono qui e restano salvate sul telefono.</div>
+  </div>
+</section>
+
+<section class="tab" id="t-room">
+  <div class="card">
+    <b>Stanza</b>
+    <div class="grid" style="margin-top:8px">
+      <div><label>Lunghezza (m)</label><div class="row"><input id="rL" type="number" step="0.001" inputmode="decimal" class="grow"><button class="sec" data-fill="rL">←</button></div></div>
+      <div><label>Larghezza (m)</label><div class="row"><input id="rW" type="number" step="0.001" inputmode="decimal" class="grow"><button class="sec" data-fill="rW">←</button></div></div>
+      <div><label>Altezza (m)</label><div class="row"><input id="rH" type="number" step="0.001" inputmode="decimal" class="grow"><button class="sec" data-fill="rH">←</button></div></div>
+      <div><label>Aperture da detrarre (m²)</label><input id="rO" type="number" step="0.01" inputmode="decimal" value="0"></div>
+      <div><label>Sfrido pavimento (%)</label><input id="rS" type="number" inputmode="decimal" value="10"></div>
+      <div><label>Resa vernice (m²/L)</label><input id="rY" type="number" inputmode="decimal" value="10"></div>
+      <div><label>Mani di vernice</label><input id="rC" type="number" inputmode="numeric" value="2"></div>
+    </div>
+    <div class="warn" style="margin-top:6px">«←» inserisce l'ultima misura (in metri). Se hai selezionato delle misure, usa la prima non ancora usata.</div>
+  </div>
+  <div class="card"><div class="res" id="rRes"></div></div>
+</section>
+
+<section class="tab" id="t-log">
+  <div class="card">
+    <div class="row"><b class="grow">Traffico Bluetooth</b><button class="sec" id="bLogClr">Pulisci</button></div>
+    <div class="row" style="margin:8px 0">
+      <button class="sec" data-tx="C0 56 01 00 1E">Sync 56</button>
+      <button class="sec" data-tx="C0 55 02 01 00 1A">Sync 55</button>
+      <button class="sec" data-tx="C0 40 00 EE">Misura</button>
+    </div>
+    <pre id="log"></pre>
+    <div class="warn">Utile per verificare il protocollo sul tuo modello: ogni riga è un pacchetto grezzo.</div>
+  </div>
+</section>
+
+</main>
+<nav>
+  <button class="act" data-tab="t-mis">Misure</button>
+  <button data-tab="t-room">Stanza</button>
+  <button data-tab="t-log">Log</button>
+</nav>
+
+<script>
+'use strict';
+/* ===== Protocollo MT dei Bosch GLM (BLE) =====
+   UUID e struttura dei frame da pymtprotocol (github.com/piannucci/pymtprotocol),
+   verificati su GLM 100 C: da confermare sul tuo modello tramite la scheda Log. */
+const SVC = '00005301-0000-0041-5253-534f46540000';
+const SVC50 = '02a6c0d0-0451-4000-b000-fb3210111989'; /* servizio visto su GLM 50 C in un thread pubblico Nordic DevZone: da confermare */
+const TXU = '00004301-0000-0041-5253-534f46540000';
+const RXU = '00004302-0000-0041-5253-534f46540000';
+
+function crc8(data){let v=0xaa;for(const b of data){for(let i=0;i<8;i++){const x=((v>>7)^((b>>(7-i))&1))&1;v=(v<<1)&0xff;if(x)v^=0xa6;}}return v;}
+const hex = u8 => [...u8].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+
+function parseSync(b){
+  if(b.length<33) return null;
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  return {
+    type:b[0]&0x1f, calc:b[0]>>5,
+    distRef:b[1]&7, angRef:(b[1]>>3)&7, imperial:(b[1]>>6)&1,
+    soc:b[2], temp:dv.getInt8(3),
+    dist:[dv.getFloat32(4,true),dv.getFloat32(8,true),dv.getFloat32(12,true)],
+    result:dv.getFloat32(16,true), angle:dv.getFloat32(20,true),
+    ts:dv.getInt32(24,true), laser:b[28]&1, err:b[28]>>1,
+    idx:b[29], compass:dv.getInt16(30,true)
+  };
+}
+
+class GLM{
+  constructor(onSync,onLog){this.onSync=onSync;this.log=onLog;this.buf=[];this.lastSeq=-2;this.tx=1;this.wq=Promise.resolve();this.pending=null;this.rq=Promise.resolve();}
+  async connect(){
+    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50]});
+    this.dev.addEventListener('gattserverdisconnected',()=>{this.log('— disconnesso');this.onDisc&&this.onDisc();});
+    const srv=await this.dev.gatt.connect();
+    const all=await srv.getPrimaryServices();
+    this.log('— servizi trovati: '+all.map(x=>x.uuid).join(', '));
+    const s100=all.find(x=>x.uuid===SVC), s50=all.find(x=>x.uuid===SVC50);
+    if(s100){
+      this.mode='mt100';
+      this.txc=await s100.getCharacteristic(TXU); this.rxc=await s100.getCharacteristic(RXU);
+      this.rxc.addEventListener('characteristicvaluechanged',e=>this.onRx(new Uint8Array(e.target.value.buffer)));
+      await this.rxc.startNotifications();
+    }else if(s50){
+      /* GLM 50-27 C: stesso frame MT (C0 cmd len payload crc8) ma senza frammentazione. */
+      this.mode='glm50';
+      this.wchars=[];
+      for(const c of await s50.getCharacteristics()){
+        const p=c.properties, names=Object.keys(p).filter(k=>p[k]);
+        this.log('  caratteristica '+c.uuid+' ['+names.join(',')+']');
+        if(p.notify||p.indicate){
+          c.addEventListener('characteristicvaluechanged',e=>this.onRx50(c.uuid,new Uint8Array(e.target.value.buffer)));
+          try{await c.startNotifications();}catch(e){this.log('! notifiche '+c.uuid+': '+e.message);}
+        }
+        if(p.write||p.writeWithoutResponse) this.wchars.push(c);
+      }
+      this.txc=this.wchars[0];
+      if(!this.txc) throw new Error('nessuna caratteristica scrivibile nel servizio 50 C');
+    }else throw new Error('servizio Bosch non trovato: apri la scheda Log e mandami i servizi elencati');
+    this.log('— collegato a '+(this.dev.name||'?')+' (modo '+this.mode+')');
+  }
+  onRx50(uuid,v){
+    this.log('RX '+hex(v)+' ('+uuid.slice(0,8)+')');
+    if(v.length>=4&&v[0]>=0xC0&&crc8(v)===0) this.log('   frame MT valido: cmd=0x'+v[1].toString(16)+' len='+v[2]+' payload='+hex(v.slice(3,3+v[2])));
+  }
+  raw(bytes){
+    this.log('TX '+hex(bytes));
+    return this.txc.properties.write?this.txc.writeValueWithResponse(new Uint8Array(bytes)):this.txc.writeValueWithoutResponse(new Uint8Array(bytes));
+  }
+  disconnect(){try{this.dev.gatt.disconnect();}catch(e){}}
+  write(bytes){
+    this.wq=this.wq.then(()=>{this.log('TX '+hex(bytes));return this.txc.writeValueWithResponse(new Uint8Array(bytes));});
+    return this.wq;
+  }
+  onRx(v){
+    this.log('RX '+hex(v));
+    if(v[0]===0xff) return;
+    const seq=v[0];
+    this.write([0xff,seq,0x00]).catch(()=>{});
+    if(seq!==this.lastSeq-1) this.buf=[];
+    this.lastSeq=seq; this.buf.push(...v.slice(1));
+    if((seq&0xf)!==0) return;
+    const f=Uint8Array.from(this.buf); this.buf=[];
+    if(crc8(f)!==0){this.log('! CRC errato');return;}
+    const status=f[0]&0x3f, type=f[0]>>6, hl=type===0?0:1;
+    const payload=f.slice(2+hl,2+hl+f[1+hl]);
+    if(type===0){ if(this.pending){const p=this.pending;this.pending=null;p({status,payload});} }
+    else if(type===3 && f[1]===0x50){ const s=parseSync(payload); if(s) this.onSync(s); }
+  }
+  request(cmd,payload=[]){
+    this.rq=this.rq.then(async()=>{
+      let fr=[0xC0,cmd,payload.length,...payload]; fr.push(crc8(fr));
+      const n=Math.ceil(fr.length/19);
+      const resp=new Promise((res,rej)=>{this.pending=res;setTimeout(()=>{if(this.pending===res){this.pending=null;rej(new Error('timeout'));}},5000);});
+      for(let i=0;i<n;i++) await this.write([(this.tx<<4)|(n-1-i),...fr.slice(19*i,19*(i+1))]);
+      this.tx=(this.tx+1)%15;
+      return resp;
+    });
+    return this.rq;
+  }
+  control({sync=0,type=0,distRef=0,angRef=0}={}){
+    return this.request(0x50,[((sync&1)<<6)|(type&0x1f),((angRef&7)<<3)|(distRef&7)]);
+  }
+  async autoSync(){
+    if(this.mode==='glm50') return this.raw([0xC0,0x56,0x01,0x00,0x1E]); /* comando visto in analisi pubbliche; CRC verificato */
+    return this.control({sync:1});
+  }
+  async measure(distRef){
+    if(this.mode==='glm50') return this.raw([0xC0,0x40,0x00,0xEE]);
+    const r=await this.control({type:1,distRef});
+    if(r.status!==0) throw new Error('stato '+r.status);
+    const s=parseSync(r.payload); if(s) this.onSync(s); return s;
+  }
+}
+
+/* ===== Stato ===== */
+const $=id=>document.getElementById(id);
+let glm=null, ms=JSON.parse(localStorage.getItem('glm.ms')||'[]'), sel=new Set(), used=new Set();
+const save=()=>localStorage.setItem('glm.ms',JSON.stringify(ms));
+const REFN=['Fronte','Centro','Retro','Treppiede'];
+
+function fmt(m,unit=$('unit').value){
+  if(m==null||isNaN(m)) return '—';
+  if(unit==='cm') return (m*100).toFixed(1)+' cm';
+  if(unit==='mm') return Math.round(m*1000)+' mm';
+  if(unit==='ft'){const inch=m/0.0254;const ft=Math.floor(inch/12);return ft+'′ '+(inch-ft*12).toFixed(1)+'″';}
+  return m.toFixed(3)+' m';
+}
+const deg=a=>$('angU').value==='rad'?a*180/Math.PI:a;
+const log=t=>{const p=$('log');p.textContent=(new Date().toLocaleTimeString()+' '+t+'\n'+p.textContent).slice(0,20000);};
+
+function addMeasure(s,demo){
+  const m={id:Date.now()+Math.random(),t:Date.now(),v:s.result,a:s.angle,ref:s.distRef,temp:s.temp,label:'',demo:!!demo};
+  ms.unshift(m); save();
+  $('live').textContent=fmt(m.v);
+  $('liveSub').textContent=REFN[m.ref]+(isNaN(m.a)?'':' · '+deg(m.a).toFixed(1)+'°')+' · '+new Date(m.t).toLocaleTimeString();
+  if(navigator.vibrate) navigator.vibrate(30);
+  render();
+}
+
+/* ===== Elenco e selezione ===== */
+function render(){
+  const L=$('list'); L.innerHTML=''; $('empty').hidden=ms.length>0;
+  for(const m of ms){
+    const d=document.createElement('div'); d.className='m';
+    const a=deg(m.a), ok=isFinite(a);
+    const hor=ok?m.v*Math.cos(a*Math.PI/180):null, ver=ok?m.v*Math.sin(a*Math.PI/180):null;
+    d.innerHTML=`<input type="checkbox" ${sel.has(m.id)?'checked':''}>
+      <div><div class="v">${fmt(m.v)}</div><div class="d">${new Date(m.t).toLocaleString([], {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${m.demo?' · simulata':''}</div></div>
+      <div class="lab"><input placeholder="Etichetta (es. parete nord)" value="${(m.label||'').replace(/"/g,'&quot;')}">
+      <div class="d">${REFN[m.ref]??''}${ok?` · ${a.toFixed(1)}° · oriz. ${fmt(hor)} · disl. ${fmt(ver)}`:''}</div></div>
+      <button class="sec" aria-label="Elimina">✕</button>`;
+    const [cb,,lab,del]=[d.children[0],d.children[1],d.children[2].firstElementChild,d.children[3]];
+    cb.onchange=()=>{cb.checked?sel.add(m.id):sel.delete(m.id);renderSel();};
+    lab.onchange=()=>{m.label=lab.value;save();};
+    del.onclick=()=>{ms=ms.filter(x=>x!==m);sel.delete(m.id);save();render();};
+    L.appendChild(d);
+  }
+  renderSel();
+}
+function renderSel(){
+  const S=ms.filter(m=>sel.has(m.id)); $('sel').hidden=S.length===0; $('selN').textContent=S.length;
+  const R=[]; const sum=S.reduce((a,m)=>a+m.v,0);
+  R.push(['Somma',fmt(sum)]);
+  if(S.length>=2){
+    R.push(['Differenza (1ª − 2ª)',fmt(S[0].v-S[1].v)]);
+    R.push(['Area (1ª × 2ª)',(S[0].v*S[1].v).toFixed(3)+' m²']);
+    R.push(['Perimetro rettangolo',fmt(2*(S[0].v+S[1].v))]);
+  }
+  if(S.length>=3) R.push(['Volume (1ª × 2ª × 3ª)',(S[0].v*S[1].v*S[2].v).toFixed(3)+' m³']);
+  if(S.length) R.push(['Media',fmt(sum/S.length)]);
+  $('selRes').innerHTML=R.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
+  S.length?0:0;
+}
+$('unit').onchange=()=>{render();if(ms[0])$('live').textContent=fmt(ms[0].v);};
+$('angU').onchange=render;
+
+/* ===== Collegamento ===== */
+function setConn(on,name){const e=$('st');e.textContent=on?(name||'Collegato'):'Scollegato';e.classList.toggle('on',on);$('bMeas').disabled=!on;$('bConn').textContent=on?'Scollega':'Collega misuratore';}
+$('bConn').onclick=async()=>{
+  if(glm&&glm.dev&&glm.dev.gatt.connected){glm.disconnect();return;}
+  if(!navigator.bluetooth){alert('Questo browser non supporta il Bluetooth web. Su iPhone apri la pagina con Bluefy.');return;}
+  try{
+    glm=new GLM(s=>addMeasure(s),log); glm.onDisc=()=>setConn(false);
+    await glm.connect(); setConn(true,glm.dev.name);
+    await glm.autoSync(); log('— sincronizzazione automatica attiva');
+  }catch(e){log('! '+e.message);alert('Collegamento non riuscito: '+e.message);setConn(false);}
+};
+$('bMeas').onclick=async()=>{try{await glm.measure(+$('ref').value);}catch(e){log('! '+e.message);alert('Misura non riuscita: '+e.message);}};
+$('bDemo').onclick=()=>addMeasure({result:+(1+Math.random()*5).toFixed(3),angle:$('angU').value==='rad'?0.3:17,distRef:+$('ref').value,temp:21},true);
+
+/* ===== Esporta ===== */
+function csv(){
+  const rows=[['data','distanza_m','angolo_gradi','orizzontale_m','dislivello_m','riferimento','etichetta']];
+  for(const m of [...ms].reverse()){const a=deg(m.a);rows.push([new Date(m.t).toISOString(),m.v.toFixed(4),isFinite(a)?a.toFixed(2):'',isFinite(a)?(m.v*Math.cos(a*Math.PI/180)).toFixed(4):'',isFinite(a)?(m.v*Math.sin(a*Math.PI/180)).toFixed(4):'',REFN[m.ref]??'',(m.label||'').replace(/;/g,',')]);}
+  return rows.map(r=>r.join(';')).join('\n');
+}
+$('bCsv').onclick=async()=>{
+  const f=new File(['﻿'+csv()],'misure-'+new Date().toISOString().slice(0,10)+'.csv',{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return;}catch(e){}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());alert('Copiato (separatore «;», incollabile in Excel).');}catch(e){alert('Copia non consentita dal browser.');}};
+$('bClr').onclick=()=>{if(ms.length&&confirm('Eliminare tutte le '+ms.length+' misure?')){ms=[];sel.clear();save();render();}};
+$('bLogClr').onclick=()=>$('log').textContent='';
+for(const b of document.querySelectorAll('[data-tx]')) b.onclick=async()=>{
+  if(!glm||!glm.txc){alert('Collega prima il misuratore.');return;}
+  const bytes=b.dataset.tx.split(' ').map(h=>parseInt(h,16));
+  try{ if(glm.mode==='glm50') await glm.raw(bytes); else await glm.request(bytes[1],bytes.slice(3,3+bytes[2])); }catch(e){log('! '+e.message);}
+};
+
+/* ===== Stanza ===== */
+for(const b of document.querySelectorAll('[data-fill]')) b.onclick=()=>{
+  const S=ms.filter(m=>sel.has(m.id)&&!used.has(m.id)); const m=S[0]||ms[0]; if(!m)return;
+  $(b.dataset.fill).value=m.v.toFixed(3); used.add(m.id); room();
+};
+function room(){
+  const L=+$('rL').value,W=+$('rW').value,H=+$('rH').value,O=+$('rO').value||0,S=+$('rS').value||0,Y=+$('rY').value||10,C=+$('rC').value||1;
+  const R=[]; const f=(k,v)=>R.push([k,v]);
+  if(L&&W){f('Superficie pavimento',(L*W).toFixed(2)+' m²');f('Pavimento con sfrido',(L*W*(1+S/100)).toFixed(2)+' m²');f('Perimetro (battiscopa)',(2*(L+W)).toFixed(2)+' m');}
+  if(L&&W&&H){const walls=2*(L+W)*H-O;f('Superficie pareti (nette)',walls.toFixed(2)+' m²');f('Soffitto',(L*W).toFixed(2)+' m²');f('Volume',(L*W*H).toFixed(2)+' m³');
+    f('Vernice pareti + soffitto',(((walls+L*W)*C)/Y).toFixed(1)+' L');}
+  if(L&&W&&H) f('Diagonale interna',Math.sqrt(L*L+W*W+H*H).toFixed(3)+' m');
+  $('rRes').innerHTML=R.length?R.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join(''):'<span class="warn">Inserisci lunghezza e larghezza.</span>';
+}
+for(const id of ['rL','rW','rH','rO','rS','rY','rC']) $(id).oninput=room;
+
+/* ===== Schede ===== */
+for(const b of document.querySelectorAll('nav button')) b.onclick=()=>{
+  document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('act'));
+  b.classList.add('act');$(b.dataset.tab).classList.add('act');
+};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+render(); room();
+</script>
+</body>
+</html>
