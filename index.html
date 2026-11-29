@@ -244,7 +244,16 @@ class GLM{
   }
   onRx50(uuid,v){
     this.log('RX '+hex(v)+' ('+uuid.slice(0,8)+')');
-    if(v.length>=4&&v[0]>=0xC0&&crc8(v)===0) this.log('   frame MT valido: cmd=0x'+v[1].toString(16)+' len='+v[2]+' payload='+hex(v.slice(3,3+v[2])));
+    if(!(v.length>=4&&v[0]>=0xC0&&crc8(v)===0)) return;
+    this.log('   frame MT valido: cmd=0x'+v[1].toString(16)+' len='+v[2]+' payload='+hex(v.slice(3,3+v[2])));
+    /* UD 40C: C0 55 10 [4 byte di stato] [float32 distanza in m] ...  — da confermare con una misura nota */
+    if(v[1]===0x55&&v[2]===0x10&&v.length>=20){
+      const d=new DataView(v.buffer,v.byteOffset,v.byteLength).getFloat32(7,true);
+      const key=hex(v), now=Date.now();
+      if(this.lastKey===key&&now-this.lastT<1000){return;}
+      this.lastKey=key; this.lastT=now;
+      if(isFinite(d)&&d>0.02&&d<100){this.log('   → distanza '+d.toFixed(4)+' m (ipotesi)'); this.onSync({result:d,angle:NaN,distRef:+$('ref').value,temp:0});}
+    }
   }
   raw(bytes){
     this.log('TX '+hex(bytes));
