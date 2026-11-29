@@ -71,7 +71,7 @@ h2{font-size:15px;margin:0 0 8px}
 </head>
 <body>
 <header>
-  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v7 · UD 40C</small></h1>
+  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v8 · UD 40C</small></h1>
   <span class="pill" id="st">Scollegato</span>
   <span class="pill" id="bat" hidden></span>
 </header>
@@ -215,7 +215,9 @@ class GLM{
   async connect(){
     this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50,0xfde8]});
     this.dev.addEventListener('gattserverdisconnected',()=>{this.log('— disconnesso');this.onDisc&&this.onDisc();});
+    this.log('— scelto: '+(this.dev.name||this.dev.id)+' · connessione GATT…');
     const srv=await this.dev.gatt.connect();
+    this.log('— GATT collegato, cerco i servizi…');
     try{const all=await srv.getPrimaryServices();this.log('— servizi trovati: '+all.map(x=>x.uuid).join(', '));}
     catch(e){this.log('— elenco servizi: '+e.name+' '+e.message);}
     const tryGet=async u=>{try{return await srv.getPrimaryService(u);}catch(e){this.log('  servizio '+(typeof u==='number'?'0x'+u.toString(16):u.slice(0,8))+': '+e.name+' '+e.message);return null;}};
@@ -321,6 +323,7 @@ function fmt(m,unit=$('unit').value){
   return m.toFixed(3)+' m';
 }
 const deg=a=>$('angU').value==='rad'?a*180/Math.PI:a;
+const fmtErr=e=>{if(e&&(e.message||e.name))return (e.name||'Errore')+': '+(e.message||'');try{return 'errore '+typeof e+': '+JSON.stringify(e)}catch(_){return 'errore: '+String(e)}};
 const log=t=>{const p=$('log');p.textContent=(new Date().toLocaleTimeString()+' '+t+'\n'+p.textContent).slice(0,20000);};
 
 function addMeasure(s,demo){
@@ -380,7 +383,7 @@ $('bConn').onclick=async()=>{
     await glm.connect(); setConn(true,glm.dev.name);
     try{await glm.autoSync(); log('— comando di sincronizzazione inviato');}
     catch(e){log('! sincronizzazione non riuscita: '+e.message+' (collegato, prova i pulsanti nella scheda Log)');}
-  }catch(e){log('! '+e.message);alert('Collegamento non riuscito: '+e.message);setConn(false);}
+  }catch(e){const t=fmtErr(e);log('! '+t);alert('Collegamento non riuscito: '+t+'\n(apri la scheda Log e mandami il testo)');setConn(false);}
 };
 $('bMeas').onclick=async()=>{try{await glm.measure(+$('ref').value);}catch(e){log('! '+e.message);alert('Misura non riuscita: '+e.message);}};
 $('bDemo').onclick=()=>addMeasure({result:+(1+Math.random()*5).toFixed(3),angle:$('angU').value==='rad'?0.3:17,distRef:+$('ref').value,temp:21},true);
