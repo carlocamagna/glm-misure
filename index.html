@@ -189,6 +189,7 @@ h2{font-size:15px;margin:0 0 8px}
    verificati su GLM 100 C: da confermare sul tuo modello tramite la scheda Log. */
 const SVC = '00005301-0000-0041-5253-534f46540000';
 const SVC50 = '02a6c0d0-0451-4000-b000-fb3210111989'; /* servizio visto su GLM 50 C in un thread pubblico Nordic DevZone: da confermare */
+const SVCFDE8 = '0000fde8-0000-1000-8000-00805f9b34fb'; /* servizio annunciato da UD 40C (visto con nRF Connect), codice costruttore Bosch 0x02A6 */
 const TXU = '00004301-0000-0041-5253-534f46540000';
 const RXU = '00004302-0000-0041-5253-534f46540000';
 
@@ -212,12 +213,12 @@ function parseSync(b){
 class GLM{
   constructor(onSync,onLog){this.onSync=onSync;this.log=onLog;this.buf=[];this.lastSeq=-2;this.tx=1;this.wq=Promise.resolve();this.pending=null;this.rq=Promise.resolve();}
   async connect(){
-    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50]});
+    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50,SVCFDE8]});
     this.dev.addEventListener('gattserverdisconnected',()=>{this.log('— disconnesso');this.onDisc&&this.onDisc();});
     const srv=await this.dev.gatt.connect();
     const all=await srv.getPrimaryServices();
     this.log('— servizi trovati: '+all.map(x=>x.uuid).join(', '));
-    const s100=all.find(x=>x.uuid===SVC), s50=all.find(x=>x.uuid===SVC50);
+    const s100=all.find(x=>x.uuid===SVC), s50=all.find(x=>x.uuid===SVC50)||all.find(x=>x.uuid===SVCFDE8);
     if(s100){
       this.mode='mt100';
       this.txc=await s100.getCharacteristic(TXU); this.rxc=await s100.getCharacteristic(RXU);
@@ -366,7 +367,8 @@ $('bConn').onclick=async()=>{
   try{
     glm=new GLM(s=>addMeasure(s),log); glm.onDisc=()=>setConn(false);
     await glm.connect(); setConn(true,glm.dev.name);
-    await glm.autoSync(); log('— sincronizzazione automatica attiva');
+    try{await glm.autoSync(); log('— comando di sincronizzazione inviato');}
+    catch(e){log('! sincronizzazione non riuscita: '+e.message+' (collegato, prova i pulsanti nella scheda Log)');}
   }catch(e){log('! '+e.message);alert('Collegamento non riuscito: '+e.message);setConn(false);}
 };
 $('bMeas').onclick=async()=>{try{await glm.measure(+$('ref').value);}catch(e){log('! '+e.message);alert('Misura non riuscita: '+e.message);}};
