@@ -71,7 +71,7 @@ h2{font-size:15px;margin:0 0 8px}
 </head>
 <body>
 <header>
-  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v10 · UD 40C</small></h1>
+  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v11 · UD 40C</small></h1>
   <span class="pill" id="st">Scollegato</span>
   <span class="pill" id="bat" hidden></span>
 </header>
@@ -262,7 +262,7 @@ class GLM{
       const key=hex(v), now=Date.now();
       if(this.lastKey===key&&now-this.lastT<1000){return;}
       this.lastKey=key; this.lastT=now;
-      if(isFinite(d)&&d>0.02&&d<100){this.log('   → distanza '+d.toFixed(4)+' m (ipotesi)'); this.onSync({result:d,angle:NaN,distRef:+$('ref').value,temp:0});}
+      if(isFinite(d)&&d>0.02&&d<100){this.log('   → distanza '+d.toFixed(4)+' m (confermata sul display)'); this.onSync({result:d,angle:NaN,distRef:+$('ref').value,temp:0});}
     }
   }
   raw(bytes){
