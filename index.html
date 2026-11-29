@@ -71,7 +71,7 @@ h2{font-size:15px;margin:0 0 8px}
 </head>
 <body>
 <header>
-  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v6 · UD 40C</small></h1>
+  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v7 · UD 40C</small></h1>
   <span class="pill" id="st">Scollegato</span>
   <span class="pill" id="bat" hidden></span>
 </header>
@@ -213,12 +213,14 @@ function parseSync(b){
 class GLM{
   constructor(onSync,onLog){this.onSync=onSync;this.log=onLog;this.buf=[];this.lastSeq=-2;this.tx=1;this.wq=Promise.resolve();this.pending=null;this.rq=Promise.resolve();}
   async connect(){
-    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50,SVCFDE8]});
+    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50,0xfde8]});
     this.dev.addEventListener('gattserverdisconnected',()=>{this.log('— disconnesso');this.onDisc&&this.onDisc();});
     const srv=await this.dev.gatt.connect();
-    const all=await srv.getPrimaryServices();
-    this.log('— servizi trovati: '+all.map(x=>x.uuid).join(', '));
-    const s100=all.find(x=>x.uuid===SVC), s50=all.find(x=>x.uuid===SVC50)||all.find(x=>x.uuid===SVCFDE8);
+    try{const all=await srv.getPrimaryServices();this.log('— servizi trovati: '+all.map(x=>x.uuid).join(', '));}
+    catch(e){this.log('— elenco servizi: '+e.name+' '+e.message);}
+    const tryGet=async u=>{try{return await srv.getPrimaryService(u);}catch(e){this.log('  servizio '+(typeof u==='number'?'0x'+u.toString(16):u.slice(0,8))+': '+e.name+' '+e.message);return null;}};
+    const s100=await tryGet(SVC);
+    const s50=s100?null:(await tryGet(SVC50))||(await tryGet(0xfde8));
     if(s100){
       this.mode='mt100';
       this.txc=await s100.getCharacteristic(TXU); this.rxc=await s100.getCharacteristic(RXU);
@@ -239,7 +241,7 @@ class GLM{
       }
       this.txc=this.wchars[0];
       if(!this.txc) throw new Error('nessuna caratteristica scrivibile nel servizio 50 C');
-    }else throw new Error('servizio Bosch non trovato: apri la scheda Log e mandami i servizi elencati');
+    }else throw new Error('servizio Bosch non trovato (v7): apri la scheda Log e mandami il testo');
     this.log('— collegato a '+(this.dev.name||'?')+' (modo '+this.mode+')');
   }
   onRx50(uuid,v){
