@@ -57,7 +57,9 @@ label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px;font-weigh
 pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:50vh;overflow:auto;margin:0}
 .warn{font-size:12px;color:var(--mut)}
 h2{font-size:15px;margin:0 0 8px}
-.w{display:grid;grid-template-columns:26px 1fr 78px 38px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.m .lbl{flex:1;min-width:0;padding:7px 9px;font-size:14px}
+.m button{padding:8px 11px}
+.w{display:grid;grid-template-columns:24px 1fr 64px 40px 40px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .w:first-child{border-top:0}
 .w span{color:var(--mut);font-weight:700;text-align:center}
 .w button{padding:8px 0}
@@ -71,11 +73,15 @@ h2{font-size:15px;margin:0 0 8px}
 </head>
 <body>
 <header>
-  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v11 · UD 40C</small></h1>
+  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v12 · UD 40C</small></h1>
   <span class="pill" id="st">Scollegato</span>
   <span class="pill" id="bat" hidden></span>
 </header>
 <main>
+
+<div id="rearm" hidden style="position:sticky;top:62px;z-index:4;background:#e8a317;color:#101c2b;border-radius:14px;padding:10px 12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
+  <div class="row"><span class="grow" id="rearmTxt" style="font-weight:600"></span><button class="sec" id="rearmX">Annulla</button></div>
+</div>
 
 <section class="tab act" id="t-mis">
   <div class="card hero">
@@ -85,34 +91,21 @@ h2{font-size:15px;margin:0 0 8px}
       <button id="bConn" class="grow">Collega misuratore</button>
       <button id="bMeas" class="sec" disabled>Misura dal telefono</button>
     </div>
+    <input type="hidden" id="ref" value="3"><input type="hidden" id="angU" value="deg">
     <div class="row" style="margin-top:8px">
-      <div class="grow"><label>Riferimento</label>
-        <select id="ref"><option value="0">Fronte</option><option value="1">Centro</option><option value="2">Retro</option><option value="3" selected>Treppiede</option></select></div>
       <div class="grow"><label>Unità</label>
         <select id="unit"><option value="m">metri</option><option value="cm">centimetri</option><option value="mm">millimetri</option><option value="ft">piedi e pollici</option></select></div>
     </div>
-    <div class="row" style="margin-top:8px">
-      <div class="grow"><label>Unità angolo ricevuto</label>
-        <select id="angU"><option value="deg">gradi</option><option value="rad">radianti</option></select></div>
-      <button id="bDemo" class="sec" style="align-self:end">Simula</button>
-    </div>
-    <div class="warn" style="margin-top:6px">L'unità dell'angolo non è documentata con certezza: controlla con un'inclinazione nota (es. 90° verticale) e scegli quella giusta.</div>
-  </div>
-
-  <div class="card" id="sel" hidden>
-    <b>Selezione (<span id="selN">0</span>)</b>
-    <div class="res" id="selRes" style="margin-top:6px"></div>
   </div>
 
   <div class="card">
     <div class="row"><b class="grow">Misure</b>
       <button class="sec" id="bAdd">＋ A mano</button>
       <button class="sec" id="bCsv">CSV</button>
-      <button class="sec" id="bCopy">Copia</button>
       <button class="sec bad" id="bClr" style="background:var(--bad);color:#fff">Svuota</button>
     </div>
     <div id="list"></div>
-    <div class="warn" id="empty">Premi il tasto del misuratore (o «Misura dal telefono»): le misure compaiono qui e restano salvate sul telefono.</div>
+    <div class="warn" id="empty">Premi il tasto del misuratore: le misure compaiono qui. Tocca un valore per correggerlo, ↻ per rifarla.</div>
   </div>
 </section>
 
@@ -143,27 +136,30 @@ h2{font-size:15px;margin:0 0 8px}
       <div class="row"><input id="pName" class="grow" placeholder="Nome stanza"><button class="sec bad" id="pDel">Elimina</button></div>
       <div id="pStat"></div>
       <div class="plan" id="planBox"></div>
-      <div class="row" style="margin-top:10px"><button class="grow" id="pPdf">Esporta PDF</button><button class="sec grow" id="pPdfAll">PDF tutte le stanze</button></div>
-      <div class="row" style="margin-top:8px"><button class="sec grow" id="pPng">PNG</button><button class="sec grow" id="pSvg">SVG</button></div>
+      <div class="row" style="margin-top:10px"><button class="grow" id="pPdf">Esporta PDF</button></div>
+      <details style="margin-top:8px"><summary class="warn">Altri formati</summary><div class="row" style="margin-top:8px"><button class="sec grow" id="pPdfAll">PDF tutte le stanze</button><button class="sec grow" id="pPng">PNG</button><button class="sec grow" id="pSvg">SVG</button></div></details>
     </div>
     <div class="card">
-      <h2>Aggiungi parete</h2>
-      <div class="grid">
-        <div><label>Svolta rispetto alla precedente</label><select id="pTurn"><option value="90" selected>A destra 90°</option><option value="-90">A sinistra 90°</option><option value="45">A destra 45°</option><option value="-45">A sinistra 45°</option><option value="135">A destra 135°</option><option value="-135">A sinistra 135°</option><option value="c">Altro angolo…</option></select></div>
-        <div><label>Angolo (° , + destra)</label><input id="pAng" type="number" inputmode="decimal" value="90" hidden></div>
-      </div>
-      <div class="row" style="margin-top:10px"><button class="grow" id="pAddM">Aggiungi con l'ultima misura</button></div>
-      <div class="row" style="margin-top:8px"><input id="pLen" type="number" step="0.001" inputmode="decimal" placeholder="oppure lunghezza in m" class="grow"><button class="sec" id="pAddT">Aggiungi</button></div>
-      <div class="row" style="margin-top:8px"><button class="sec grow" id="pRect">Rettangolo da Stanza</button><button class="sec grow" id="pClose">Chiudi con ultima parete</button></div>
-      <div class="warn" style="margin-top:6px">Parti da un angolo e vai di parete in parete nello stesso verso. Se selezioni delle misure nella scheda Misure, vengono usate in ordine.</div>
+      <h2>Pareti</h2>
+      <div class="warn" style="margin-bottom:8px">Misura una parete, poi premi «Aggiungi». Vai sempre in senso orario, da un angolo. ↻ rifà una parete, ✕ la elimina.</div>
+      <button style="width:100%" id="pAddM">＋ Aggiungi parete con l'ultima misura</button>
+      <div id="pWalls" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px"><button class="sec grow" id="pClose">Chiudi con ultima parete</button></div>
+      <details style="margin-top:10px"><summary class="warn">Altre opzioni: angolo diverso, lunghezza a mano, rettangolo</summary>
+        <div class="grid" style="margin-top:8px">
+          <div><label>Svolta (prossima parete)</label><select id="pTurn"><option value="90" selected>A destra 90°</option><option value="-90">A sinistra 90°</option><option value="45">A destra 45°</option><option value="-45">A sinistra 45°</option><option value="135">A destra 135°</option><option value="-135">A sinistra 135°</option><option value="c">Altro angolo…</option></select></div>
+          <div><label>Angolo (+ destra)</label><input id="pAng" type="number" inputmode="decimal" value="90" hidden></div>
+        </div>
+        <div class="row" style="margin-top:8px"><input id="pLen" type="number" step="0.001" inputmode="decimal" placeholder="lunghezza in m" class="grow"><button class="sec" id="pAddT">Aggiungi</button></div>
+        <div class="row" style="margin-top:8px"><button class="sec grow" id="pRect">Rettangolo da scheda Stanza</button></div>
+      </details>
     </div>
-    <div class="card"><h2>Pareti</h2><div id="pWalls"></div></div>
   </div>
 </section>
 
 <section class="tab" id="t-log">
   <div class="card">
-    <div class="row"><b class="grow">Traffico Bluetooth</b><button class="sec" id="bLogClr">Pulisci</button></div>
+    <div class="row"><b class="grow">Traffico Bluetooth</b><button class="sec" id="bDemo">Simula</button><button class="sec" id="bLogClr">Pulisci</button></div>
     <div class="row" style="margin:8px 0">
       <button class="sec" data-tx="C0 56 01 00 1E">Sync 56</button>
       <button class="sec" data-tx="C0 55 02 01 00 1A">Sync 55</button>
@@ -332,13 +328,32 @@ const deg=a=>$('angU').value==='rad'?a*180/Math.PI:a;
 const fmtErr=e=>{if(e&&(e.message||e.name))return (e.name||'Errore')+': '+(e.message||'');try{return 'errore '+typeof e+': '+JSON.stringify(e)}catch(_){return 'errore: '+String(e)}};
 const log=t=>{const p=$('log');p.textContent=(new Date().toLocaleTimeString()+' '+t+'\n'+p.textContent).slice(0,20000);};
 
-function addMeasure(s,demo){
-  const m={id:Date.now()+Math.random(),t:Date.now(),v:s.result,a:s.angle,ref:s.distRef,temp:s.temp,label:'',demo:!!demo};
-  ms.unshift(m); save();
+/* «Rifai»: la prossima misura sostituisce una misura o una parete scelta */
+let rearm=null;
+function setRearm(r){
+  rearm=r; $('rearm').hidden=!r;
+  if(r) $('rearmTxt').textContent=r.type==='wall'?'Rifai la parete '+(r.idx+1)+': premi il tasto del misuratore.':'Rifai la misura: premi il tasto del misuratore.';
+  render(); if(typeof planUI==='function'&&plan) planUI();
+}
+$('rearmX').onclick=()=>setRearm(null);
+function showLive(m){
   $('live').textContent=fmt(m.v);
-  $('liveSub').textContent=REFN[m.ref]+(isNaN(m.a)?'':' · '+deg(m.a).toFixed(1)+'°')+' · '+new Date(m.t).toLocaleTimeString();
+  $('liveSub').textContent=(m.redone?'rifatta · ':'')+new Date(m.t).toLocaleTimeString();
   if(navigator.vibrate) navigator.vibrate(30);
-  render();
+}
+function addMeasure(s,demo){
+  const R=rearm;
+  if(R&&R.type==='m'){
+    const t=ms.find(x=>x.id===R.id);
+    if(t){Object.assign(t,{v:s.result,a:s.angle,ref:s.distRef,t:Date.now(),edited:false,redone:true,demo:!!demo});save();showLive(t);setRearm(null);return;}
+  }
+  const m={id:Date.now()+Math.random(),t:Date.now(),v:s.result,a:s.angle,ref:s.distRef,temp:s.temp,label:'',demo:!!demo};
+  ms.unshift(m); save(); showLive(m);
+  if(R&&R.type==='wall'){
+    const r=plan.rooms.find(x=>x.id===R.room);
+    if(r&&r.walls[R.idx]){r.walls[R.idx].len=+m.v.toFixed(4);savePlan();}
+  }
+  setRearm(null);
 }
 
 /* ===== Elenco e selezione ===== */
@@ -346,35 +361,17 @@ function render(){
   const L=$('list'); L.innerHTML=''; $('empty').hidden=ms.length>0;
   for(const m of ms){
     const d=document.createElement('div'); d.className='m';
-    const a=deg(m.a), ok=isFinite(a);
-    const hor=ok?m.v*Math.cos(a*Math.PI/180):null, ver=ok?m.v*Math.sin(a*Math.PI/180):null;
-    d.innerHTML=`<input type="checkbox" ${sel.has(m.id)?'checked':''}>
-      <div><div class="v ed" title="Tocca per modificare">${fmt(m.v)}</div><div class="d">${new Date(m.t).toLocaleString([], {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${m.demo?' · simulata':''}${m.edited?' · modificata':''}</div></div>
-      <div class="lab"><input placeholder="Etichetta (es. parete nord)" value="${(m.label||'').replace(/"/g,'&quot;')}">
-      <div class="d">${REFN[m.ref]??''}${ok?` · ${a.toFixed(1)}° · oriz. ${fmt(hor)} · disl. ${fmt(ver)}`:''}</div></div>
-      <button class="sec" aria-label="Elimina">✕</button>`;
-    const [cb,,lab,del]=[d.children[0],d.children[1],d.children[2].firstElementChild,d.children[3]];
-    cb.onchange=()=>{cb.checked?sel.add(m.id):sel.delete(m.id);renderSel();};
-    lab.onchange=()=>{m.label=lab.value;save();};
+    const armed=rearm&&rearm.type==='m'&&rearm.id===m.id;
+    if(armed) d.style.cssText='background:rgba(232,163,23,.22);border-radius:10px;padding-left:6px;padding-right:6px';
+    d.innerHTML=`<div><div class="v ed" title="Tocca per modificare">${fmt(m.v)}</div><div class="d">${new Date(m.t).toLocaleString([], {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${m.demo?' · simulata':''}${m.redone?' · rifatta':''}${m.edited?' · modificata':''}</div></div>
+      <input class="lbl" placeholder="Etichetta (es. parete nord)" value="${(m.label||'').replace(/"/g,'&quot;')}">
+      <button class="sec" data-redo aria-label="Rifai la misura">↻</button><button class="sec" data-del aria-label="Elimina">✕</button>`;
+    d.querySelector('.lbl').onchange=e=>{m.label=e.target.value;save();};
     d.querySelector('.v').onclick=()=>editMeasure(m);
-    del.onclick=()=>{ms=ms.filter(x=>x!==m);sel.delete(m.id);save();render();};
+    d.querySelector('[data-redo]').onclick=()=>setRearm(armed?null:{type:'m',id:m.id});
+    d.querySelector('[data-del]').onclick=()=>{ms=ms.filter(x=>x!==m);save();render();};
     L.appendChild(d);
   }
-  renderSel();
-}
-function renderSel(){
-  const S=ms.filter(m=>sel.has(m.id)); $('sel').hidden=S.length===0; $('selN').textContent=S.length;
-  const R=[]; const sum=S.reduce((a,m)=>a+m.v,0);
-  R.push(['Somma',fmt(sum)]);
-  if(S.length>=2){
-    R.push(['Differenza (1ª − 2ª)',fmt(S[0].v-S[1].v)]);
-    R.push(['Area (1ª × 2ª)',(S[0].v*S[1].v).toFixed(3)+' m²']);
-    R.push(['Perimetro rettangolo',fmt(2*(S[0].v+S[1].v))]);
-  }
-  if(S.length>=3) R.push(['Volume (1ª × 2ª × 3ª)',(S[0].v*S[1].v*S[2].v).toFixed(3)+' m³']);
-  if(S.length) R.push(['Media',fmt(sum/S.length)]);
-  $('selRes').innerHTML=R.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
-  S.length?0:0;
 }
 $('unit').onchange=()=>{render();if(ms[0])$('live').textContent=fmt(ms[0].v);};
 $('angU').onchange=render;
@@ -392,7 +389,7 @@ $('bConn').onclick=async()=>{
   }catch(e){const t=fmtErr(e);log('! '+t);alert('Collegamento non riuscito: '+t+'\n(apri la scheda Log e mandami il testo)');setConn(false);}
 };
 $('bMeas').onclick=async()=>{try{await glm.measure(+$('ref').value);}catch(e){log('! '+e.message);alert('Misura non riuscita: '+e.message);}};
-$('bDemo').onclick=()=>addMeasure({result:+(1+Math.random()*5).toFixed(3),angle:$('angU').value==='rad'?0.3:17,distRef:+$('ref').value,temp:21},true);
+$('bDemo').onclick=()=>addMeasure({result:+(1+Math.random()*5).toFixed(3),angle:NaN,distRef:+$('ref').value,temp:21},true);
 
 /* ===== Esporta ===== */
 function csv(){
@@ -405,7 +402,6 @@ $('bCsv').onclick=async()=>{
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return;}catch(e){}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
 };
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());alert('Copiato (separatore «;», incollabile in Excel).');}catch(e){alert('Copia non consentita dal browser.');}};
 $('bClr').onclick=()=>{if(ms.length&&confirm('Eliminare tutte le '+ms.length+' misure?')){ms=[];sel.clear();save();render();}};
 $('bLogClr').onclick=()=>$('log').textContent='';
 for(const b of document.querySelectorAll('[data-tx]')) b.onclick=async()=>{
@@ -509,11 +505,14 @@ function planUI(){
   const W=$('pWalls'); W.innerHTML='';
   r.walls.forEach((w,i)=>{
     const d=document.createElement('div'); d.className='w';
-    d.innerHTML=`<span>${i+1}</span><input type="number" step="0.001" inputmode="decimal" value="${w.len}" aria-label="Lunghezza m">${i?`<input type="number" step="1" inputmode="decimal" value="${w.turn}" aria-label="Svolta">`:'<em class="warn">inizio</em>'}<button class="sec">✕</button>`;
+    d.innerHTML=`<span>${i+1}</span><input type="number" step="0.001" inputmode="decimal" value="${w.len}" aria-label="Lunghezza m">${i?`<input type="number" step="1" inputmode="decimal" value="${w.turn}" aria-label="Svolta in gradi">`:'<em class="warn">inizio</em>'}<button class="sec" data-redo aria-label="Rifai la parete">↻</button><button class="sec" data-del aria-label="Elimina">✕</button>`;
+    const armed=rearm&&rearm.type==='wall'&&rearm.room===r.id&&rearm.idx===i;
+    if(armed) d.style.cssText='background:rgba(232,163,23,.22);border-radius:10px';
     const ins=d.querySelectorAll('input');
     ins[0].oninput=()=>{w.len=+ins[0].value||0;savePlan();drawPlan();};
     if(i) ins[1].oninput=()=>{w.turn=+ins[1].value||0;savePlan();drawPlan();};
-    d.querySelector('button').onclick=()=>{r.walls.splice(i,1);savePlan();planUI();};
+    d.querySelector('[data-redo]').onclick=()=>setRearm(armed?null:{type:'wall',room:r.id,idx:i});
+    d.querySelector('[data-del]').onclick=()=>{if(armed)setRearm(null);r.walls.splice(i,1);savePlan();planUI();};
     W.appendChild(d);
   });
   drawPlan();
@@ -573,7 +572,8 @@ function editMeasure(m){
 $('bAdd').onclick=()=>{
   const U=unitInfo(); const s=prompt('Misura da aggiungere in '+U.n+':'); if(s===null) return;
   const v=parseFloat(s.replace(',','.')); if(!(v>0)){alert('Valore non valido.');return;}
-  ms.unshift({id:Date.now()+Math.random(),t:Date.now(),v:v/U.k,a:NaN,ref:-1,temp:0,label:'',manual:true,edited:true}); save(); render();
+  const had=!!rearm; addMeasure({result:v/U.k,angle:NaN,distRef:-1,temp:0});
+  if(!had&&ms[0]){ms[0].manual=true;ms[0].edited=true;save();render();}
 };
 
 /* ===== Esporta planimetria in PDF (generatore minimale, senza librerie) ===== */
