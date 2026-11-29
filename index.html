@@ -66,6 +66,7 @@ h2{font-size:15px;margin:0 0 8px}
 .stat{font-size:13px;padding:6px 10px;border-radius:10px;margin:8px 0}
 .stat.ok{background:rgba(18,160,92,.14);color:var(--ok)}
 .stat.no{background:rgba(214,69,65,.12);color:var(--bad)}
+.ed{cursor:pointer;border-bottom:1px dashed var(--mut);display:inline-block}
 </style>
 </head>
 <body>
@@ -105,6 +106,7 @@ h2{font-size:15px;margin:0 0 8px}
 
   <div class="card">
     <div class="row"><b class="grow">Misure</b>
+      <button class="sec" id="bAdd">＋ A mano</button>
       <button class="sec" id="bCsv">CSV</button>
       <button class="sec" id="bCopy">Copia</button>
       <button class="sec bad" id="bClr" style="background:var(--bad);color:#fff">Svuota</button>
@@ -141,7 +143,8 @@ h2{font-size:15px;margin:0 0 8px}
       <div class="row"><input id="pName" class="grow" placeholder="Nome stanza"><button class="sec bad" id="pDel">Elimina</button></div>
       <div id="pStat"></div>
       <div class="plan" id="planBox"></div>
-      <div class="row" style="margin-top:10px"><button class="sec grow" id="pPng">Esporta PNG</button><button class="sec grow" id="pSvg">Esporta SVG</button></div>
+      <div class="row" style="margin-top:10px"><button class="grow" id="pPdf">Esporta PDF</button><button class="sec grow" id="pPdfAll">PDF tutte le stanze</button></div>
+      <div class="row" style="margin-top:8px"><button class="sec grow" id="pPng">PNG</button><button class="sec grow" id="pSvg">SVG</button></div>
     </div>
     <div class="card">
       <h2>Aggiungi parete</h2>
@@ -325,13 +328,14 @@ function render(){
     const a=deg(m.a), ok=isFinite(a);
     const hor=ok?m.v*Math.cos(a*Math.PI/180):null, ver=ok?m.v*Math.sin(a*Math.PI/180):null;
     d.innerHTML=`<input type="checkbox" ${sel.has(m.id)?'checked':''}>
-      <div><div class="v">${fmt(m.v)}</div><div class="d">${new Date(m.t).toLocaleString([], {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${m.demo?' · simulata':''}</div></div>
+      <div><div class="v ed" title="Tocca per modificare">${fmt(m.v)}</div><div class="d">${new Date(m.t).toLocaleString([], {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${m.demo?' · simulata':''}${m.edited?' · modificata':''}</div></div>
       <div class="lab"><input placeholder="Etichetta (es. parete nord)" value="${(m.label||'').replace(/"/g,'&quot;')}">
       <div class="d">${REFN[m.ref]??''}${ok?` · ${a.toFixed(1)}° · oriz. ${fmt(hor)} · disl. ${fmt(ver)}`:''}</div></div>
       <button class="sec" aria-label="Elimina">✕</button>`;
     const [cb,,lab,del]=[d.children[0],d.children[1],d.children[2].firstElementChild,d.children[3]];
     cb.onchange=()=>{cb.checked?sel.add(m.id):sel.delete(m.id);renderSel();};
     lab.onchange=()=>{m.label=lab.value;save();};
+    d.querySelector('.v').onclick=()=>editMeasure(m);
     del.onclick=()=>{ms=ms.filter(x=>x!==m);sel.delete(m.id);save();render();};
     L.appendChild(d);
   }
@@ -536,6 +540,82 @@ $('pPng').onclick=()=>{
   img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);c.toBlob(b=>shareOrSave(b,(r.name||'pianta')+'.png'),'image/png');};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg width="${W}" height="${H}" `));
 };
+
+/* ===== Modifica a mano delle misure ===== */
+function unitInfo(){const u=$('unit').value;return u==='cm'?{k:100,n:'cm'}:u==='mm'?{k:1000,n:'mm'}:{k:1,n:'m'};}
+function editMeasure(m){
+  const U=unitInfo(); const s=prompt('Nuova misura in '+U.n+':',(m.v*U.k).toFixed(U.k>1?(U.k===100?1:0):3)); if(s===null) return;
+  const v=parseFloat(s.replace(',','.')); if(!(v>0)){alert('Valore non valido.');return;}
+  m.v=v/U.k; m.edited=true; save(); render(); if(ms[0]===m) $('live').textContent=fmt(m.v);
+}
+$('bAdd').onclick=()=>{
+  const U=unitInfo(); const s=prompt('Misura da aggiungere in '+U.n+':'); if(s===null) return;
+  const v=parseFloat(s.replace(',','.')); if(!(v>0)){alert('Valore non valido.');return;}
+  ms.unshift({id:Date.now()+Math.random(),t:Date.now(),v:v/U.k,a:NaN,ref:-1,temp:0,label:'',manual:true,edited:true}); save(); render();
+};
+
+/* ===== Esporta planimetria in PDF (generatore minimale, senza librerie) ===== */
+const sb=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a[i]=c<256?c:63;}return a;};
+const pe=s=>String(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+async function svgToJpeg(svg){
+  const vb=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number), W=1600, H=Math.round(W*vb[3]/vb[2]);
+  const img=new Image();
+  await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg width="${W}" height="${H}" `));});
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
+  const bin=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return {bytes,w:W,h:H};
+}
+function buildPdf(pages){
+  const chunks=[]; let len=0; const offs=[];
+  const push=b=>{const u=typeof b==='string'?sb(b):b;chunks.push(u);len+=u.length;};
+  const start=n=>{offs[n]=len;push(n+' 0 obj\n');};
+  const N=4+pages.length*3; const W=595,H=842,M=40;
+  push('%PDF-1.4\n');
+  start(1);push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  start(2);push(`<< /Type /Pages /Kids [${pages.map((_,i)=>(5+i*3)+' 0 R').join(' ')}] /Count ${pages.length} >>\nendobj\n`);
+  start(3);push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n');
+  start(4);push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n');
+  pages.forEach((pg,i)=>{
+    const po=5+i*3,co=po+1,io=po+2;
+    const iw=W-2*M; let ih=iw*pg.jpeg.h/pg.jpeg.w, dw=iw; if(ih>470){dw=iw*470/ih;ih=470;}
+    const ix=M+(iw-dw)/2, iy=H-96-ih;
+    let c=`BT /F2 20 Tf ${M} ${H-52} Td (${pe(pg.title)}) Tj ET\nBT /F1 10 Tf ${M} ${H-70} Td (${pe(pg.sub)}) Tj ET\n`;
+    c+=`q ${dw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${ix.toFixed(2)} ${iy.toFixed(2)} cm /Im1 Do Q\n`;
+    c+=`0.75 G 0.6 w ${M} ${(iy-8).toFixed(1)} m ${W-M} ${(iy-8).toFixed(1)} l S\n`;
+    let y=iy-28; const top=y;
+    pg.summary.forEach(s=>{c+=`BT /F1 11 Tf ${M} ${y.toFixed(1)} Td (${pe(s)}) Tj ET\n`;y-=15;});
+    y-=6; c+=`BT /F2 10 Tf ${M} ${y.toFixed(1)} Td (Parete) Tj ET BT /F2 10 Tf ${M+70} ${y.toFixed(1)} Td (Lunghezza) Tj ET BT /F2 10 Tf ${M+160} ${y.toFixed(1)} Td (Svolta) Tj ET\n`; y-=14;
+    let col=0; const yStart=y;
+    pg.rows.forEach(rw=>{
+      if(y<48){ if(col===0){col=1;y=yStart;}else return; }
+      const x0=M+col*270;
+      c+=`BT /F1 10 Tf ${x0} ${y.toFixed(1)} Td (${pe(rw[0])}) Tj ET BT /F1 10 Tf ${x0+70-(col?0:0)} ${y.toFixed(1)} Td (${pe(rw[1])}) Tj ET BT /F1 10 Tf ${x0+160} ${y.toFixed(1)} Td (${pe(rw[2])}) Tj ET\n`;
+      y-=13;
+    });
+    c+=`BT /F1 8 Tf 0.5 g ${M} 24 Td (Generato con GLM Misure - quote in metri o centimetri come indicato) Tj ET\n`;
+    const cb=sb(c);
+    start(po);push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 ${io} 0 R >> >> /Contents ${co} 0 R >>\nendobj\n`);
+    start(co);push(`<< /Length ${cb.length} >>\nstream\n`);push(cb);push('\nendstream\nendobj\n');
+    start(io);push(`<< /Type /XObject /Subtype /Image /Width ${pg.jpeg.w} /Height ${pg.jpeg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpeg.bytes.length} >>\nstream\n`);push(pg.jpeg.bytes);push('\nendstream\nendobj\n');
+  });
+  const xr=len; push(`xref\n0 ${N+1}\n0000000000 65535 f \n`);
+  for(let n=1;n<=N;n++) push(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+  push(`trailer\n<< /Size ${N+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+async function roomPdfPage(r){
+  const S=planStats(r);
+  return {title:r.name||'Stanza',sub:'Planimetria quotata - '+new Date().toLocaleDateString('it-IT'),jpeg:await svgToJpeg(planSVG(r)),
+    summary:[S.closed?`Area: ${S.area.toFixed(2)} m² - Perimetro: ${S.per.toFixed(2)} m`:`Stanza non chiusa (mancano ${S.gap.toFixed(2)} m) - Perimetro: ${S.per.toFixed(2)} m`],
+    rows:r.walls.map((w,i)=>[String(i+1),fmtPlan(w.len),i?(w.turn>0?'a destra ':'a sinistra ')+Math.abs(w.turn)+'°':'inizio'])};
+}
+async function exportPdf(rooms,name){
+  rooms=rooms.filter(r=>r.walls.length); if(!rooms.length){alert('Aggiungi almeno una parete.');return;}
+  try{const pages=[];for(const r of rooms)pages.push(await roomPdfPage(r));shareOrSave(buildPdf(pages),name+'.pdf');}
+  catch(e){alert('Esportazione non riuscita: '+e.message);}
+}
+$('pPdf').onclick=()=>{const r=curRoom();if(r)exportPdf([r],r.name||'pianta');};
+$('pPdfAll').onclick=()=>exportPdf(plan.rooms,'piante');
 
 /* ===== Schede ===== */
 for(const b of document.querySelectorAll('nav button')) b.onclick=()=>{
