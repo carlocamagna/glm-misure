@@ -69,7 +69,7 @@ summary{cursor:pointer;padding:4px 0}
 </head>
 <body>
 <header>
-  <h1>GLM Misure <small>v14</small></h1>
+  <h1>GLM Misure <small>v15</small></h1>
   <span class="pill" id="st">Scollegato</span>
   <span class="pill" id="bat" hidden></span>
 </header>
@@ -123,6 +123,8 @@ summary{cursor:pointer;padding:4px 0}
       <div class="warn" style="margin-bottom:8px">Misura una parete, poi premi «Aggiungi». Vai sempre in senso orario, da un angolo. ↻ rifà una parete, ✕ la elimina.</div>
       <button style="width:100%" id="pAddM">＋ Aggiungi parete con l'ultima misura</button>
       <div id="pWalls" style="margin-top:8px"></div>
+      <div class="warn" style="margin:12px 0 6px">Stanza regolare? Completala subito: dopo 1 misura è quadrata, dopo 2 è rettangolare.</div>
+      <div class="row"><button class="sec grow" id="pSquare">Quadrata</button><button class="sec grow" id="pRect2">Rettangolare</button></div>
       <div class="row" style="margin-top:8px"><button class="sec grow" id="pClose">Chiudi con ultima parete</button></div>
       <details style="margin-top:10px"><summary class="warn">Altre opzioni: angolo diverso, lunghezza a mano, rettangolo</summary>
         <div class="grid" style="margin-top:8px">
@@ -130,7 +132,7 @@ summary{cursor:pointer;padding:4px 0}
           <div><label>Angolo (+ destra)</label><input id="pAng" type="number" inputmode="decimal" value="90" hidden></div>
         </div>
         <div class="row" style="margin-top:8px"><input id="pLen" type="number" step="0.001" inputmode="decimal" placeholder="lunghezza in m" class="grow"><button class="sec" id="pAddT">Aggiungi</button></div>
-        <div class="row" style="margin-top:8px"><button class="sec grow" id="pRect">Rettangolo: scrivi lunghezza e larghezza</button></div>
+        <div class="row" style="margin-top:8px"><button class="sec grow" id="pRect">Rettangolo con numeri scritti a mano</button></div>
       </details>
     </div>
   </div>
@@ -482,8 +484,30 @@ function planUI(){
 function pickLen(){
   const S=ms.filter(m=>sel.has(m.id)&&!used.has(m.id)); const m=S[0]||ms[0];
   if(!m){alert('Nessuna misura: misura una parete oppure scrivi la lunghezza a mano.');return null;}
-  used.add(m.id); return m.v;
+  used.add(m.id); lastPickId=m.id; return m.v;
 }
+let lastPickId=null;
+/* Stanza regolare da 1 misura (quadrata) o 2 misure (rettangolare) */
+$('pSquare').onclick=()=>{
+  const r=curRoom(); if(!r) return;
+  const a=r.walls.length?r.walls[0].len:pickLen(); if(!(a>0)) return;
+  if(r.walls.length>2&&!confirm('Sostituire le pareti attuali con un quadrato di '+a.toFixed(2)+' m?')) return;
+  r.walls=[0,1,2,3].map(i=>({len:a,turn:i?90:0})); savePlan(); planUI();
+};
+$('pRect2').onclick=()=>{
+  const r=curRoom(); if(!r) return; let a,b,t=90;
+  if(r.walls.length>=2){a=r.walls[0].len;b=r.walls[1].len;t=r.walls[1].turn||90;}
+  else if(r.walls.length===1){
+    if(ms[0]&&ms[0].id===lastPickId){alert('Misura prima la seconda parete, poi premi Rettangolare.');return;}
+    a=r.walls[0].len;b=pickLen();
+  }else{
+    if(ms.length<2){alert('Servono due misure: prima la lunghezza, poi la larghezza.');return;}
+    a=ms[1].v;b=ms[0].v;used.add(ms[0].id);used.add(ms[1].id);
+  }
+  if(!(a>0&&b>0)) return;
+  if(r.walls.length>2&&!confirm('Sostituire le pareti attuali con un rettangolo '+a.toFixed(2)+' × '+b.toFixed(2)+' m?')) return;
+  r.walls=[{len:a,turn:0},{len:b,turn:t},{len:a,turn:t},{len:b,turn:t}]; savePlan(); planUI();
+};
 function addWall(len){
   const r=curRoom(); if(!r||!len) return;
   let turn=0; if(r.walls.length){const v=$('pTurn').value; turn=v==='c'?(+$('pAng').value||0):+v;}
