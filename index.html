@@ -71,7 +71,7 @@ h2{font-size:15px;margin:0 0 8px}
 </head>
 <body>
 <header>
-  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v9 · UD 40C</small></h1>
+  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v10 · UD 40C</small></h1>
   <span class="pill" id="st">Scollegato</span>
   <span class="pill" id="bat" hidden></span>
 </header>
@@ -249,6 +249,11 @@ class GLM{
   }
   onRx50(uuid,v){
     this.log('RX '+hex(v)+' ('+uuid.slice(0,8)+')');
+    if(v.length>=3&&v[0]<0x40&&crc8(v)===0){
+      const names=['ok','timeout','modo non valido','errore checksum','comando sconosciuto','livello accesso non valido','dati non validi','riservato'];
+      this.log('   risposta: stato '+(v[0]&7)+' = '+names[v[0]&7]+(v[0]&8?' + errore hardware':'')+(v[0]&16?' + non pronto':'')+(v[0]&32?' + mano alzata':'')+' · dati='+hex(v.slice(2,2+v[1])));
+      return;
+    }
     if(!(v.length>=4&&v[0]>=0xC0&&crc8(v)===0)) return;
     this.log('   frame MT valido: cmd=0x'+v[1].toString(16)+' len='+v[2]+' payload='+hex(v.slice(3,3+v[2])));
     /* UD 40C: C0 55 10 [4 byte di stato] [float32 distanza in m] ...  — da confermare con una misura nota */
@@ -299,7 +304,7 @@ class GLM{
     return this.request(0x50,[((sync&1)<<6)|(type&0x1f),((angRef&7)<<3)|(distRef&7)]);
   }
   async autoSync(){
-    if(this.mode==='glm50') return this.raw([0xC0,0x56,0x01,0x00,0x1E]); /* comando visto in analisi pubbliche; CRC verificato */
+    if(this.mode==='glm50') return this.raw([0xC0,0x55,0x02,0x01,0x00,0x1A]); /* 0x56 risponde «comando sconosciuto» sull'UD 40C; il misuratore usa 0x55 */
     return this.control({sync:1});
   }
   async measure(distRef){
