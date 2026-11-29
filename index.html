@@ -8,43 +8,64 @@
 <link rel="manifest" href="manifest.json">
 <title>GLM Misure</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#14202e;--mut:#66758a;--acc:#0b6bcb;--ok:#13804a;--bad:#c0392b;--line:#dfe5ec}
-@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#1a222d;--ink:#e8eef6;--mut:#8b9bb0;--acc:#4da3ff;--ok:#43c383;--bad:#ff7a6b;--line:#2b3644}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(8px);padding-top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center}
-header h1{font-size:17px;margin:0;flex:1}
-.pill{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--mut)}
-.pill.on{background:var(--ok);color:#fff}
-main{padding:12px;max-width:640px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+:root{--bg:#eef2f7;--card:#fff;--ink:#101c2b;--mut:#62728a;--acc:#0a5ba8;--acc2:#0e86d4;--ok:#12a05c;--bad:#d64541;--line:#e1e8f0;--sh:0 1px 2px rgba(16,28,43,.06),0 6px 18px rgba(16,28,43,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#151d28;--ink:#e9f0f8;--mut:#8a9bb2;--acc:#4da3ff;--acc2:#7cc0ff;--ok:#43c383;--bad:#ff7a6b;--line:#263243;--sh:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"SF Pro Text",Segoe UI,Roboto,sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#06407a,#0a5ba8 60%,#0e86d4);color:#fff;padding:10px 16px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;box-shadow:0 2px 12px rgba(6,64,122,.35)}
+header h1{font-size:18px;margin:0;flex:1;letter-spacing:.2px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff}
+.pill.on{background:#12a05c}
+main{padding:14px;max-width:680px;margin:auto}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+.card.hero{background:linear-gradient(160deg,#0b2a4a,#0a5ba8);color:#fff;padding:18px 14px}
+.card.hero .sub{color:rgba(255,255,255,.75)}
+.card.hero label{color:rgba(255,255,255,.75)}
+.card.hero select{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+.card.hero select option{color:#101c2b}
+.card.hero .warn{color:rgba(255,255,255,.65)}
 button,select,input{font:inherit;color:inherit}
-button{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600}
+button{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:11px 16px;font-weight:600;transition:transform .08s,opacity .15s}
+button:active{transform:scale(.97)}
 button.sec{background:var(--line);color:var(--ink)}
-button.bad{background:var(--bad)}
-button:disabled{opacity:.45}
+.card.hero button.sec{background:rgba(255,255,255,.18);color:#fff}
+.card.hero button:not(.sec){background:#fff;color:#0a5ba8}
+button.bad{background:var(--bad)!important;color:#fff!important}
+button:disabled{opacity:.4}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:0 0 auto}.grow{flex:1 1 auto!important}
-input,select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
-.big{font-size:44px;font-weight:700;letter-spacing:-1px;text-align:center;margin:4px 0}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc2);outline-offset:0}
+.big{font-size:58px;font-weight:700;letter-spacing:-2px;text-align:center;margin:2px 0;font-variant-numeric:tabular-nums}
 .sub{color:var(--mut);font-size:13px;text-align:center}
-.m{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.m{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .m:first-child{border-top:0}
-.m .v{font-weight:700;font-size:20px;min-width:96px}
+.m .v{font-weight:700;font-size:20px;min-width:96px;font-variant-numeric:tabular-nums}
 .m .d{font-size:12px;color:var(--mut)}
-.m input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
+.m input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;accent-color:var(--acc)}
 .m .lab{flex:1;min-width:0}
 .m .lab input{padding:6px 8px;font-size:14px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);box-shadow:0 -4px 18px rgba(16,28,43,.1);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:9px 2px 10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:22px;line-height:1}
 nav button.act{color:var(--acc)}
 .tab{display:none}.tab.act{display:block}
-label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.res{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
-.res b{text-align:right}
+.res{display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.res b{text-align:right;font-variant-numeric:tabular-nums}
 pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:50vh;overflow:auto;margin:0}
 .warn{font-size:12px;color:var(--mut)}
+h2{font-size:15px;margin:0 0 8px}
+.w{display:grid;grid-template-columns:26px 1fr 78px 38px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.w:first-child{border-top:0}
+.w span{color:var(--mut);font-weight:700;text-align:center}
+.w button{padding:8px 0}
+.plan{background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.plan svg{display:block;width:100%;height:auto}
+.stat{font-size:13px;padding:6px 10px;border-radius:10px;margin:8px 0}
+.stat.ok{background:rgba(18,160,92,.14);color:var(--ok)}
+.stat.no{background:rgba(214,69,65,.12);color:var(--bad)}
 </style>
 </head>
 <body>
@@ -56,7 +77,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:50vh;ove
 <main>
 
 <section class="tab act" id="t-mis">
-  <div class="card">
+  <div class="card hero">
     <div class="big" id="live">—</div>
     <div class="sub" id="liveSub">Nessuna misura</div>
     <div class="row" style="margin-top:12px">
@@ -110,6 +131,33 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:50vh;ove
   <div class="card"><div class="res" id="rRes"></div></div>
 </section>
 
+<section class="tab" id="t-plan">
+  <div class="card">
+    <div class="row"><select id="pRoom" class="grow"></select><button id="pNew">＋ Stanza</button></div>
+    <div class="warn" id="pEmpty" style="margin-top:8px">Crea una stanza, poi aggiungi le pareti una dopo l'altra girando in senso orario o antiorario.</div>
+  </div>
+  <div id="pBody" hidden>
+    <div class="card">
+      <div class="row"><input id="pName" class="grow" placeholder="Nome stanza"><button class="sec bad" id="pDel">Elimina</button></div>
+      <div id="pStat"></div>
+      <div class="plan" id="planBox"></div>
+      <div class="row" style="margin-top:10px"><button class="sec grow" id="pPng">Esporta PNG</button><button class="sec grow" id="pSvg">Esporta SVG</button></div>
+    </div>
+    <div class="card">
+      <h2>Aggiungi parete</h2>
+      <div class="grid">
+        <div><label>Svolta rispetto alla precedente</label><select id="pTurn"><option value="90" selected>A destra 90°</option><option value="-90">A sinistra 90°</option><option value="45">A destra 45°</option><option value="-45">A sinistra 45°</option><option value="135">A destra 135°</option><option value="-135">A sinistra 135°</option><option value="c">Altro angolo…</option></select></div>
+        <div><label>Angolo (° , + destra)</label><input id="pAng" type="number" inputmode="decimal" value="90" hidden></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="grow" id="pAddM">Aggiungi con l'ultima misura</button></div>
+      <div class="row" style="margin-top:8px"><input id="pLen" type="number" step="0.001" inputmode="decimal" placeholder="oppure lunghezza in m" class="grow"><button class="sec" id="pAddT">Aggiungi</button></div>
+      <div class="row" style="margin-top:8px"><button class="sec grow" id="pRect">Rettangolo da Stanza</button><button class="sec grow" id="pClose">Chiudi con ultima parete</button></div>
+      <div class="warn" style="margin-top:6px">Parti da un angolo e vai di parete in parete nello stesso verso. Se selezioni delle misure nella scheda Misure, vengono usate in ordine.</div>
+    </div>
+    <div class="card"><h2>Pareti</h2><div id="pWalls"></div></div>
+  </div>
+</section>
+
 <section class="tab" id="t-log">
   <div class="card">
     <div class="row"><b class="grow">Traffico Bluetooth</b><button class="sec" id="bLogClr">Pulisci</button></div>
@@ -125,9 +173,10 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:50vh;ove
 
 </main>
 <nav>
-  <button class="act" data-tab="t-mis">Misure</button>
-  <button data-tab="t-room">Stanza</button>
-  <button data-tab="t-log">Log</button>
+  <button class="act" data-tab="t-mis"><i>📏</i>Misure</button>
+  <button data-tab="t-plan"><i>📐</i>Pianta</button>
+  <button data-tab="t-room"><i>🧮</i>Stanza</button>
+  <button data-tab="t-log"><i>🛠</i>Log</button>
 </nav>
 
 <script>
@@ -355,13 +404,146 @@ function room(){
 }
 for(const id of ['rL','rW','rH','rO','rS','rY','rC']) $(id).oninput=room;
 
+/* ===== Planimetria con quote ===== */
+let plan=JSON.parse(localStorage.getItem('glm.plan')||'null')||{rooms:[],cur:null};
+const savePlan=()=>localStorage.setItem('glm.plan',JSON.stringify(plan));
+const curRoom=()=>plan.rooms.find(r=>r.id===plan.cur);
+const D2R=Math.PI/180;
+
+/* Vertici in coordinate matematiche (y verso l'alto). Si parte verso est;
+   «svolta» positiva = a destra (senso orario sulla pianta). */
+function roomGeo(r){
+  let x=0,y=0,th=0; const p=[[0,0]];
+  r.walls.forEach((w,i)=>{ if(i) th-=w.turn*D2R; x+=w.len*Math.cos(th); y+=w.len*Math.sin(th); p.push([x,y]); });
+  return {p,th};
+}
+function signedArea(p){let a=0;for(let i=0;i<p.length;i++){const[q,r]=[p[i],p[(i+1)%p.length]];a+=q[0]*r[1]-r[0]*q[1];}return a/2;}
+function centroid(p,a){
+  if(Math.abs(a)<1e-9) return [p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
+  let cx=0,cy=0;for(let i=0;i<p.length;i++){const[q,r]=[p[i],p[(i+1)%p.length]];const c=q[0]*r[1]-r[0]*q[1];cx+=(q[0]+r[0])*c;cy+=(q[1]+r[1])*c;}
+  return [cx/(6*a),cy/(6*a)];
+}
+function planStats(r){
+  const {p}=roomGeo(r); const gap=r.walls.length?Math.hypot(p[p.length-1][0]-p[0][0],p[p.length-1][1]-p[0][1]):0;
+  const closed=r.walls.length>=3&&gap<0.03;
+  const poly=closed?p.slice(0,-1):p;
+  const A=signedArea(poly), per=r.walls.reduce((s,w)=>s+w.len,0);
+  return {p,poly,closed,gap,area:Math.abs(A),per,A};
+}
+
+function planSVG(r,forExport){
+  const S=planStats(r); const {p,poly,closed}=S;
+  if(r.walls.length<1) return '<svg viewBox="0 0 10 6" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="6" fill="#fff"/><text x="5" y="3.2" font-size=".5" text-anchor="middle" fill="#8a9bb2">Aggiungi la prima parete</text></svg>';
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const size=Math.max(maxx-minx,maxy-miny,0.5), off=size*0.09, ts=size*0.036, sw=size*0.012, pad=off*2.6+ts*2;
+  const X=q=>q[0], Y=q=>-q[1];
+  let g='';
+  const pts=p.map(q=>X(q).toFixed(3)+','+Y(q).toFixed(3)).join(' ');
+  g+=closed?`<polygon points="${poly.map(q=>X(q).toFixed(3)+','+Y(q).toFixed(3)).join(' ')}" fill="#0a5ba8" fill-opacity=".10" stroke="#0a5ba8" stroke-width="${sw}" stroke-linejoin="miter"/>`
+            :`<polyline points="${pts}" fill="none" stroke="#0a5ba8" stroke-width="${sw}" stroke-linejoin="miter"/>`+
+             (S.gap>0.03?`<line x1="${X(p[p.length-1])}" y1="${Y(p[p.length-1])}" x2="${X(p[0])}" y2="${Y(p[0])}" stroke="#d64541" stroke-width="${sw*.7}" stroke-dasharray="${sw*3} ${sw*2}"/>`:'');
+  const sgn=S.A>=0?1:-1;
+  r.walls.forEach((w,i)=>{
+    const a=p[i],b=p[i+1]; if(!b) return; const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy); if(L<1e-6) return;
+    const n=sgn>=0?[dy/L,-dx/L]:[-dy/L,dx/L];
+    const a2=[a[0]+n[0]*off,a[1]+n[1]*off], b2=[b[0]+n[0]*off,b[1]+n[1]*off];
+    const e1=[a[0]+n[0]*off*.18,a[1]+n[1]*off*.18], e1b=[a[0]+n[0]*off*1.2,a[1]+n[1]*off*1.2];
+    const e2=[b[0]+n[0]*off*.18,b[1]+n[1]*off*.18], e2b=[b[0]+n[0]*off*1.2,b[1]+n[1]*off*1.2];
+    const t=ts*.45, u=[dx/L,dy/L];
+    const tick=(q)=>`<line x1="${X([q[0]-u[0]*t-n[0]*t,q[1]-u[1]*t-n[1]*t])}" y1="${Y([q[0]-u[0]*t-n[0]*t,q[1]-u[1]*t-n[1]*t])}" x2="${X([q[0]+u[0]*t+n[0]*t,q[1]+u[1]*t+n[1]*t])}" y2="${Y([q[0]+u[0]*t+n[0]*t,q[1]+u[1]*t+n[1]*t])}" stroke="#101c2b" stroke-width="${sw*.5}"/>`;
+    g+=`<g stroke="#101c2b" stroke-width="${sw*.4}" opacity=".75"><line x1="${X(e1)}" y1="${Y(e1)}" x2="${X(e1b)}" y2="${Y(e1b)}"/><line x1="${X(e2)}" y1="${Y(e2)}" x2="${X(e2b)}" y2="${Y(e2b)}"/><line x1="${X(a2)}" y1="${Y(a2)}" x2="${X(b2)}" y2="${Y(b2)}"/></g>`+tick(a2)+tick(b2);
+    let ang=Math.atan2(-dy,dx)/D2R; if(ang>90)ang-=180; if(ang<-90)ang+=180;
+    const mx=(a2[0]+b2[0])/2+n[0]*ts*.8, my=(a2[1]+b2[1])/2+n[1]*ts*.8;
+    g+=`<text transform="translate(${X([mx,my]).toFixed(3)} ${Y([mx,my]).toFixed(3)}) rotate(${ang.toFixed(1)})" font-size="${ts}" text-anchor="middle" dominant-baseline="middle" fill="#101c2b" font-weight="700" stroke="#fff" stroke-width="${ts*.25}" paint-order="stroke">${fmtPlan(w.len)}</text>`;
+  });
+  if(closed){
+    const c=centroid(poly,S.A);
+    g+=`<text x="${X(c)}" y="${Y(c)-ts*.2}" font-size="${ts*1.25}" text-anchor="middle" fill="#0a5ba8" font-weight="700">${(r.name||'').replace(/</g,'&lt;')}</text>`+
+       `<text x="${X(c)}" y="${Y(c)+ts*1.4}" font-size="${ts*1.1}" text-anchor="middle" fill="#101c2b">${S.area.toFixed(2)} m²</text>`;
+  }
+  const vb=[minx-pad,-maxy-pad,(maxx-minx)+2*pad,(maxy-miny)+2*pad];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(v=>v.toFixed(3)).join(' ')}" font-family="Helvetica,Arial,sans-serif"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff"/>${g}</svg>`;
+}
+const fmtPlan=m=>m>=1?m.toFixed(2)+' m':Math.round(m*100)+' cm';
+
+function drawPlan(){
+  const r=curRoom(); const box=$('planBox'); if(!r){box.innerHTML='';$('pStat').innerHTML='';return;}
+  box.innerHTML=planSVG(r);
+  const S=planStats(r);
+  $('pStat').innerHTML=!r.walls.length?'':S.closed
+    ?`<div class="stat ok">Stanza chiusa · area ${S.area.toFixed(2)} m² · perimetro ${S.per.toFixed(2)} m</div>`
+    :`<div class="stat no">Non chiusa: mancano ${S.gap.toFixed(2)} m per tornare al punto di partenza.${r.walls.length>=2?' Usa «Chiudi con ultima parete».':''}</div>`;
+}
+function planUI(){
+  const sel=$('pRoom'); sel.innerHTML=plan.rooms.map(r=>`<option value="${r.id}" ${r.id===plan.cur?'selected':''}>${(r.name||'Stanza').replace(/</g,'&lt;')}</option>`).join('');
+  const r=curRoom(); $('pBody').hidden=!r;
+  if(!r){$('pEmpty').hidden=false;return;} $('pEmpty').hidden=true;
+  $('pName').value=r.name||'';
+  const W=$('pWalls'); W.innerHTML='';
+  r.walls.forEach((w,i)=>{
+    const d=document.createElement('div'); d.className='w';
+    d.innerHTML=`<span>${i+1}</span><input type="number" step="0.001" inputmode="decimal" value="${w.len}" aria-label="Lunghezza m">${i?`<input type="number" step="1" inputmode="decimal" value="${w.turn}" aria-label="Svolta">`:'<em class="warn">inizio</em>'}<button class="sec">✕</button>`;
+    const ins=d.querySelectorAll('input');
+    ins[0].oninput=()=>{w.len=+ins[0].value||0;savePlan();drawPlan();};
+    if(i) ins[1].oninput=()=>{w.turn=+ins[1].value||0;savePlan();drawPlan();};
+    d.querySelector('button').onclick=()=>{r.walls.splice(i,1);savePlan();planUI();};
+    W.appendChild(d);
+  });
+  drawPlan();
+}
+function pickLen(){
+  const S=ms.filter(m=>sel.has(m.id)&&!used.has(m.id)); const m=S[0]||ms[0];
+  if(!m){alert('Nessuna misura: misura una parete oppure scrivi la lunghezza a mano.');return null;}
+  used.add(m.id); return m.v;
+}
+function addWall(len){
+  const r=curRoom(); if(!r||!len) return;
+  let turn=0; if(r.walls.length){const v=$('pTurn').value; turn=v==='c'?(+$('pAng').value||0):+v;}
+  r.walls.push({len:+(+len).toFixed(4),turn}); savePlan(); planUI();
+}
+$('pNew').onclick=()=>{const r={id:Date.now(),name:'Stanza '+(plan.rooms.length+1),walls:[]};plan.rooms.push(r);plan.cur=r.id;savePlan();planUI();};
+$('pRoom').onchange=()=>{plan.cur=+$('pRoom').value;savePlan();planUI();};
+$('pName').oninput=()=>{const r=curRoom();if(r){r.name=$('pName').value;savePlan();drawPlan();const o=$('pRoom').selectedOptions[0];if(o)o.textContent=r.name||'Stanza';}};
+$('pDel').onclick=()=>{const r=curRoom();if(r&&confirm('Eliminare «'+r.name+'»?')){plan.rooms=plan.rooms.filter(x=>x!==r);plan.cur=plan.rooms[0]?.id??null;savePlan();planUI();}};
+$('pAddM').onclick=()=>{const l=pickLen();if(l!=null)addWall(l);};
+$('pAddT').onclick=()=>{const v=+$('pLen').value;if(v>0){addWall(v);$('pLen').value='';}};
+$('pTurn').onchange=()=>{$('pAng').hidden=$('pTurn').value!=='c';};
+$('pRect').onclick=()=>{
+  const r=curRoom(),L=+$('rL').value,W=+$('rW').value; if(!r)return;
+  if(!(L>0&&W>0)){alert('Inserisci lunghezza e larghezza nella scheda Stanza.');return;}
+  if(r.walls.length&&!confirm('Sostituire le pareti attuali con un rettangolo '+L+' × '+W+' m?'))return;
+  r.walls=[{len:L,turn:0},{len:W,turn:90},{len:L,turn:90},{len:W,turn:90}];savePlan();planUI();
+};
+$('pClose').onclick=()=>{
+  const r=curRoom(); if(!r||r.walls.length<2)return;
+  const {p,th}=roomGeo(r), e=p[p.length-1], s=p[0], vx=s[0]-e[0], vy=s[1]-e[1], len=Math.hypot(vx,vy);
+  if(len<0.03){alert('La stanza è già chiusa.');return;}
+  let t=(th-Math.atan2(vy,vx))/D2R; t=((t+180)%360+360)%360-180;
+  r.walls.push({len:+len.toFixed(4),turn:+t.toFixed(1)}); savePlan(); planUI();
+};
+function svgFile(){const r=curRoom();return planSVG(r);}
+async function shareOrSave(blob,name){
+  const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return;}catch(e){if(e.name==='AbortError')return;}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();
+}
+$('pSvg').onclick=()=>{const r=curRoom();if(r)shareOrSave(new Blob([svgFile()],{type:'image/svg+xml'}),(r.name||'pianta')+'.svg');};
+$('pPng').onclick=()=>{
+  const r=curRoom(); if(!r||!r.walls.length)return;
+  const svg=svgFile(), vb=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number), W=1800, H=Math.round(W*vb[3]/vb[2]);
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);c.toBlob(b=>shareOrSave(b,(r.name||'pianta')+'.png'),'image/png');};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg width="${W}" height="${H}" `));
+};
+
 /* ===== Schede ===== */
 for(const b of document.querySelectorAll('nav button')) b.onclick=()=>{
   document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('act'));
   b.classList.add('act');$(b.dataset.tab).classList.add('act');
 };
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-render(); room();
+render(); room(); planUI();
 </script>
 </body>
 </html>
