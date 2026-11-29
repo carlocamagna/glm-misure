@@ -71,7 +71,7 @@ h2{font-size:15px;margin:0 0 8px}
 </head>
 <body>
 <header>
-  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v8 · UD 40C</small></h1>
+  <h1>GLM Misure <small style="font-weight:400;opacity:.7;font-size:11px">v9 · UD 40C</small></h1>
   <span class="pill" id="st">Scollegato</span>
   <span class="pill" id="bat" hidden></span>
 </header>
@@ -213,7 +213,8 @@ function parseSync(b){
 class GLM{
   constructor(onSync,onLog){this.onSync=onSync;this.log=onLog;this.buf=[];this.lastSeq=-2;this.tx=1;this.wq=Promise.resolve();this.pending=null;this.rq=Promise.resolve();}
   async connect(){
-    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50,0xfde8]});
+    this.log('— richiesta dispositivo…');
+    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,SVC50,SVCFDE8]});
     this.dev.addEventListener('gattserverdisconnected',()=>{this.log('— disconnesso');this.onDisc&&this.onDisc();});
     this.log('— scelto: '+(this.dev.name||this.dev.id)+' · connessione GATT…');
     const srv=await this.dev.gatt.connect();
@@ -222,7 +223,7 @@ class GLM{
     catch(e){this.log('— elenco servizi: '+e.name+' '+e.message);}
     const tryGet=async u=>{try{return await srv.getPrimaryService(u);}catch(e){this.log('  servizio '+(typeof u==='number'?'0x'+u.toString(16):u.slice(0,8))+': '+e.name+' '+e.message);return null;}};
     const s100=await tryGet(SVC);
-    const s50=s100?null:(await tryGet(SVC50))||(await tryGet(0xfde8));
+    const s50=s100?null:(await tryGet(SVC50))||(await tryGet(SVCFDE8))||(await tryGet(0xfde8));
     if(s100){
       this.mode='mt100';
       this.txc=await s100.getCharacteristic(TXU); this.rxc=await s100.getCharacteristic(RXU);
